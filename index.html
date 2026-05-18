@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Pictionary Game</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', Arial, sans-serif; }
+    html, body { touch-action: manipulation; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff7ad, #ffd6e8, #c7f9ff);
+      color: #333;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    header { text-align: center; padding: 20px 16px 8px; }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      margin: 0;
+      color: #ff5c8a;
+      text-shadow: 3px 3px 0 #fff, 5px 5px 0 #7bdff2;
+    }
+
+    h2 { text-align: center; }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      font-weight: bold;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    .container {
+      width: min(1200px, 94vw);
+      margin: 0 auto 40px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 5px solid #fff;
+      border-radius: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .center { text-align: center; }
+
+    .home-icon {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 99;
+      width: 58px;
+      height: 58px;
+      border: none;
+      border-radius: 50%;
+      background: #3498db;
+      color: white;
+      font-size: 2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+    }
+
+    .big-btn, .small-btn {
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15);
+      min-height: 52px;
+    }
+
+    .big-btn:hover, .small-btn:hover, .home-icon:hover { transform: translateY(-3px); }
+    .big-btn:active, .small-btn:active, .home-icon:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.15); }
+
+    .big-btn {
+      font-size: clamp(1.3rem, 3vw, 2.2rem);
+      padding: 18px 28px;
+      margin: 12px;
+      color: white;
+      background: #ff7b54;
+    }
+
+    .small-btn {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      padding: 12px 18px;
+      margin: 6px;
+      color: white;
+      background: #6c63ff;
+    }
+
+    .green { background: #2ecc71; }
+    .blue { background: #3498db; }
+    .pink { background: #ff5c8a; }
+    .purple { background: #9b59b6; }
+    .orange { background: #f39c12; }
+    .red { background: #e74c3c; }
+    .gray { background: #64748b; }
+
+    .team-choice, .round-choice {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .team-card, .round-card {
+      width: min(300px, 90vw);
+      background: white;
+      border: 4px solid #ffd166;
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .team-card h2, .round-card h2 { margin: 0 0 10px; font-size: 2rem; color: #ff7b54; }
+    .round-card p { font-size: 1.1rem; font-weight: 800; color: #4b5563; }
+
+    .how-box {
+      background: #fff9db;
+      border: 4px dashed #ffb703;
+      border-radius: 24px;
+      padding: 24px;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      line-height: 1.55;
+      max-width: 920px;
+      margin: 20px auto;
+      text-align: left;
+    }
+
+    .round-info {
+      font-size: clamp(1.3rem, 3vw, 2.2rem);
+      font-weight: 900;
+      color: #374151;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .top-game-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      gap: 10px;
+      margin: 8px auto 14px;
+    }
+
+    .time-panel, .picker-panel, .topic-panel {
+      background: white;
+      border: 4px solid #c7f9ff;
+      border-radius: 20px;
+      padding: 10px;
+      width: min(280px, 95vw);
+      text-align: center;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    .panel-title {
+      font-size: clamp(0.95rem, 1.7vw, 1.25rem);
+      font-weight: 900;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .timer {
+      font-size: clamp(1.7rem, 4.5vw, 3rem);
+      font-weight: 900;
+      color: #e74c3c;
+      background: white;
+      border-radius: 16px;
+      padding: 4px;
+      border: 3px solid #ffd166;
+      margin: 4px auto;
+      width: min(180px, 90%);
+    }
+
+    .time-input {
+      width: 58px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 4px;
+      border: 2px solid #ffd166;
+      border-radius: 10px;
+      margin: 3px;
+    }
+
+    .drawer-number {
+      font-size: clamp(1.5rem, 4.5vw, 3rem);
+      font-weight: 900;
+      color: #ff5c8a;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topic-box {
+      min-height: 72px;
+      background: #ffffff;
+      border: 4px dashed #7bdff2;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      font-size: clamp(1.25rem, 3.8vw, 2.5rem);
+      font-weight: 900;
+      color: #2d3748;
+      margin: 4px auto;
+      width: min(180px, 90%);
+    }
+
+    .word-hint {
+      font-size: clamp(1.3rem, 3vw, 2.7rem);
+      font-weight: 900;
+      color: #6c63ff;
+      min-height: 58px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .round3-words {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .team-word-box {
+      background: #fff9db;
+      border: 4px dashed #ffb703;
+      border-radius: 20px;
+      padding: 10px;
+      text-align: center;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: 900;
+      min-height: 70px;
+    }
+
+    .canvas-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .canvas-card {
+      background: #fff;
+      border: 5px solid #333;
+      border-radius: 24px;
+      padding: 10px;
+    }
+
+    .canvas-title {
+      font-size: clamp(1.2rem, 2.5vw, 2rem);
+      font-weight: 900;
+      text-align: center;
+      color: #374151;
+      margin: 4px 0 10px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #fff;
+      border: 4px dashed #bbb;
+      border-radius: 18px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .board-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0 4px;
+    }
+
+    .board-tools .color-btn {
+      width: 42px;
+      height: 42px;
+    }
+
+    .board-tools .brush-size {
+      font-size: 1rem;
+      padding: 7px;
+    }
+
+    .board-tools .small-btn {
+      font-size: 1rem;
+      padding: 8px 12px;
+      min-height: 42px;
+    }
+
+    .color-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 4px solid white;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    .brush-size {
+      font-size: 1.2rem;
+      padding: 10px;
+      border-radius: 12px;
+      border: 3px solid #7bdff2;
+      font-weight: bold;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .score-card {
+      background: white;
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      border: 4px solid #c7f9ff;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    .team-name-input {
+      width: 100%;
+      font-size: 1.05rem;
+      font-weight: 900;
+      text-align: center;
+      border: 3px solid #ffd166;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .score { font-size: 2.4rem; font-weight: 900; color: #ff5c8a; margin: 6px 0; }
+
+    .score-controls button {
+      font-size: 1.1rem;
+      min-width: 48px;
+      height: 52px;
+      margin: 4px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
+
+    .winner-box {
+      background: #ecfff1;
+      border: 5px dashed #2ecc71;
+      border-radius: 28px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 20px;
+      font-size: clamp(1.3rem, 3vw, 2.2rem);
+      font-weight: 900;
+      color: #166534;
+    }
+
+    .teacher-note { font-size: 1rem; color: #6b7280; text-align: center; margin-top: 8px; }
+
+    :fullscreen body, :fullscreen .container { width: 100vw; max-width: none; }
+    :fullscreen .container { min-height: 100vh; margin: 0; border-radius: 0; }
+    :fullscreen canvas { height: 35vh; }
+
+    @media (max-width: 900px) {
+      .canvas-pair, .round3-words { grid-template-columns: 1fr; }
+      canvas { height: 320px; }
+    }
+
+    @media (max-width: 700px) {
+      .container { padding: 14px; }
+      canvas { height: 300px; }
+      .big-btn { width: 90%; }
+      .small-btn { width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <button class="home-icon" onclick="goHome()" title="Home">🏠</button>
+  <header>
+    <h1>🎨 Team Pictionary 🎨</h1>
+    <div class="subtitle">Draw, Guess, Speak, and Score!</div>
+  </header>
+
+  <main class="container">
+    <section id="homeScreen" class="screen active center">
+      <h2>Choose a Round</h2>
+      <div class="round-choice">
+        <div class="round-card"><h2>Round 1</h2><button class="big-btn green" onclick="chooseRound(1)">Play</button></div>
+        <div class="round-card"><h2>Round 2</h2><button class="big-btn orange" onclick="chooseRound(2)">Play</button></div>
+        <div class="round-card"><h2>Round 3</h2><button class="big-btn purple" onclick="chooseRound(3)">Play</button></div>
+      </div>
+      <button class="big-btn blue" onclick="showScreen('teamScreen')">Start Game</button>
+      <button class="big-btn pink" onclick="showScreen('howScreen')">How to Play</button>
+      <button class="big-btn purple" onclick="toggleFullscreen()">Fullscreen</button>
+    </section>
+
+    <section id="howScreen" class="screen center">
+      <h2>How to Play</h2>
+      <div class="how-box">
+        <p><strong>1.</strong> Choose a round: <strong>Round 1 Average</strong>, <strong>Round 2 Difficult</strong>, or <strong>Round 3 Race Round</strong>.</p>
+        <p><strong>2.</strong> Choose how many teams will play: <strong>2, 4, or 6 teams</strong>.</p>
+        <p><strong>3.</strong> Teams will play as pairs and draw at the same time: <strong>Team 1 vs Team 2</strong>, <strong>Team 3 vs Team 4</strong>, and <strong>Team 5 vs Team 6</strong>.</p>
+        <p><strong>4.</strong> Click <strong>Draw Topic</strong>. The game will choose a category like <strong>Animals, Food, Fruit, Activity, Places, or Occupation</strong>.</p>
+        <p><strong>5.</strong> Click <strong>Pick Drawer</strong> to choose a student number from <strong>1–31</strong> who will draw on the board.</p>
+        <p><strong>6.</strong> Click <strong>Show Word</strong>. The drawer can see the English word and Traditional Chinese translation only one time, so they must remember it.</p>
+        <p><strong>7.</strong> In Round 3, each playing team will draw its own topic and word shown at the top part of their screen. They will race to draw and guess the right word or phrase.</p>
+        <p><strong>8.</strong> Whoever guesses the word first will get <strong>2 points</strong>.</p>
+        <p><strong>9.</strong> The team gets <strong>1 additional point</strong> if they are able to make a sentence using the word or about the picture.</p>
+        <p><strong>10.</strong> Edit the team names and click <strong>Save Teams</strong>. At the end of the game, click <strong>Show Winner</strong>.</p>
+      </div>
+      <button class="big-btn blue" onclick="showScreen('homeScreen')">Home</button>
+    </section>
+
+    <section id="teamScreen" class="screen center">
+      <h2>Choose Number of Teams</h2>
+      <div class="team-choice">
+        <div class="team-card"><h2>2 Teams</h2><button class="big-btn green" onclick="setupTeams(2)">Choose</button></div>
+        <div class="team-card"><h2>4 Teams</h2><button class="big-btn orange" onclick="setupTeams(4)">Choose</button></div>
+        <div class="team-card"><h2>6 Teams</h2><button class="big-btn purple" onclick="setupTeams(6)">Choose</button></div>
+      </div>
+      <button class="big-btn gray" onclick="showScreen('homeScreen')">Home</button>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="round-info" id="roundText">Round 1 — Average Round</div>
+      <div class="round-info" id="currentTeamText">Team 1 vs Team 2</div>
+
+      <div class="top-game-row">
+        <div class="time-panel">
+          <div class="panel-title">Timer</div>
+          <div class="timer" id="timer">03:00</div>
+          <div>
+            <input class="time-input" type="number" id="minuteInput" value="3" min="0" max="60"> min
+            <input class="time-input" type="number" id="secondInput" value="0" min="0" max="59"> sec
+          </div>
+          <button class="small-btn green" onclick="setCustomTime()">Set Time</button>
+          <button class="small-btn green" onclick="startTimer()">Start</button>
+          <button class="small-btn orange" onclick="pauseTimer()">Pause</button>
+          <button class="small-btn red" onclick="resetTimer()">Reset</button>
+        </div>
+
+        <div class="picker-panel">
+          <div class="panel-title">Random Drawer Picker</div>
+          <div class="drawer-number" id="drawerPicker">No. 1–31</div>
+          <button class="small-btn orange" onclick="pickDrawer()">Pick Drawer</button>
+        </div>
+
+        <div class="topic-panel">
+          <div class="panel-title">Topic</div>
+          <div class="topic-box" id="topicBox">Click “Draw Topic”</div>
+        </div>
+      </div>
+
+      <div class="center">
+        <button class="small-btn gray" onclick="goHome()">🏠 Home</button>
+        <button class="small-btn purple" onclick="toggleFullscreen()">Fullscreen</button>
+        <button class="small-btn blue" onclick="drawTopic()">Draw Topic</button>
+        <button class="small-btn pink" onclick="showWord()">Show Word</button>
+        <button class="small-btn purple" onclick="nextMatchup()">Next Matchup</button>
+      </div>
+
+      <div class="word-hint" id="wordHint">Category first, word next!</div>
+      <div class="round3-words" id="round3Words">
+        <div class="team-word-box" id="teamWord1">Team word will appear here.</div>
+        <div class="team-word-box" id="teamWord2">Team word will appear here.</div>
+      </div>
+
+      <div class="canvas-pair">
+        <div class="canvas-card">
+          <div class="canvas-title" id="leftCanvasTitle">Team 1 Drawing Board</div>
+          <canvas id="drawCanvas1"></canvas>
+          <div class="board-tools">
+            <button class="color-btn" style="background:#000000" onclick="setBoardColor(0, '#000000')"></button>
+            <button class="color-btn" style="background:#e74c3c" onclick="setBoardColor(0, '#e74c3c')"></button>
+            <button class="color-btn" style="background:#3498db" onclick="setBoardColor(0, '#3498db')"></button>
+            <button class="color-btn" style="background:#2ecc71" onclick="setBoardColor(0, '#2ecc71')"></button>
+            <button class="color-btn" style="background:#f39c12" onclick="setBoardColor(0, '#f39c12')"></button>
+            <button class="color-btn" style="background:#9b59b6" onclick="setBoardColor(0, '#9b59b6')"></button>
+            <select class="brush-size" onchange="setBoardBrushSize(0, this.value)">
+              <option value="4">Thin</option>
+              <option value="8" selected>Medium</option>
+              <option value="14">Thick</option>
+              <option value="24">Super Thick</option>
+            </select>
+            <button class="small-btn red" onclick="clearBoard(0)">Clear Board</button>
+          </div>
+        </div>
+        <div class="canvas-card">
+          <div class="canvas-title" id="rightCanvasTitle">Team 2 Drawing Board</div>
+          <canvas id="drawCanvas2"></canvas>
+          <div class="board-tools">
+            <button class="color-btn" style="background:#000000" onclick="setBoardColor(1, '#000000')"></button>
+            <button class="color-btn" style="background:#e74c3c" onclick="setBoardColor(1, '#e74c3c')"></button>
+            <button class="color-btn" style="background:#3498db" onclick="setBoardColor(1, '#3498db')"></button>
+            <button class="color-btn" style="background:#2ecc71" onclick="setBoardColor(1, '#2ecc71')"></button>
+            <button class="color-btn" style="background:#f39c12" onclick="setBoardColor(1, '#f39c12')"></button>
+            <button class="color-btn" style="background:#9b59b6" onclick="setBoardColor(1, '#9b59b6')"></button>
+            <select class="brush-size" onchange="setBoardBrushSize(1, this.value)">
+              <option value="4">Thin</option>
+              <option value="8" selected>Medium</option>
+              <option value="14">Thick</option>
+              <option value="24">Super Thick</option>
+            </select>
+            <button class="small-btn red" onclick="clearBoard(1)">Clear Board</button>
+          </div>
+        </div>
+      </div>
+
+      
+
+      <h2>Scoreboard</h2>
+      <div class="scoreboard" id="scoreboard"></div>
+
+      <div class="center">
+        <button class="big-btn blue" onclick="saveTeams()">Save Teams</button>
+        <button class="big-btn green" onclick="showWinner()">Show Winner</button>
+        <button class="big-btn gray" onclick="showScreen('teamScreen')">Change Teams</button>
+        <button class="big-btn red" onclick="restartGame()">Restart Game</button>
+      </div>
+
+      <div id="winnerBox"></div>
+      <div class="teacher-note">Smart board ready: large buttons, touch drawing, fullscreen mode, and one-time word reveal. Words will not repeat across rounds.</div>
+    </section>
+  </main>
+
+  <script>
+    const roundData = {
+      1: {
+        title: 'Round 1 — Average Round',
+        categories: {
+          Animals: [
+            { en: 'dog', zh: '狗' }, { en: 'cat', zh: '貓' }, { en: 'bird', zh: '鳥' }, { en: 'fish', zh: '魚' }, { en: 'rabbit', zh: '兔子' },
+            { en: 'elephant', zh: '大象' }, { en: 'lion', zh: '獅子' }, { en: 'tiger', zh: '老虎' }, { en: 'monkey', zh: '猴子' }, { en: 'giraffe', zh: '長頸鹿' }
+          ],
+          Food: [
+            { en: 'pizza', zh: '披薩' }, { en: 'hamburger', zh: '漢堡' }, { en: 'cake', zh: '蛋糕' }, { en: 'sandwich', zh: '三明治' }, { en: 'rice', zh: '飯' },
+            { en: 'noodles', zh: '麵' }, { en: 'fried chicken', zh: '炸雞' }, { en: 'hotdog', zh: '熱狗' }, { en: 'soup', zh: '湯' }, { en: 'bread', zh: '麵包' }
+          ],
+          Fruit: [
+            { en: 'apple', zh: '蘋果' }, { en: 'banana', zh: '香蕉' }, { en: 'orange', zh: '橘子' }, { en: 'grapes', zh: '葡萄' }, { en: 'watermelon', zh: '西瓜' },
+            { en: 'mango', zh: '芒果' }, { en: 'pineapple', zh: '鳳梨' }, { en: 'strawberry', zh: '草莓' }, { en: 'lemon', zh: '檸檬' }, { en: 'peach', zh: '桃子' }
+          ],
+          Activity: [
+            { en: 'run', zh: '跑步' }, { en: 'jump', zh: '跳' }, { en: 'swim', zh: '游泳' }, { en: 'sing', zh: '唱歌' }, { en: 'dance', zh: '跳舞' },
+            { en: 'draw', zh: '畫畫' }, { en: 'write', zh: '寫字' }, { en: 'read a book', zh: '看書' }, { en: 'wash hands', zh: '洗手' }, { en: 'sleep', zh: '睡覺' }
+          ],
+          Places: [
+            { en: 'school', zh: '學校' }, { en: 'library', zh: '圖書館' }, { en: 'market', zh: '市場' }, { en: 'park', zh: '公園' }, { en: 'hospital', zh: '醫院' },
+            { en: 'airport', zh: '機場' }, { en: 'restaurant', zh: '餐廳' }, { en: 'beach', zh: '海灘' }, { en: 'zoo', zh: '動物園' }, { en: 'garden', zh: '花園' }
+          ],
+          Occupation: [
+            { en: 'teacher', zh: '老師' }, { en: 'student', zh: '學生' }, { en: 'doctor', zh: '醫生' }, { en: 'police officer', zh: '警察' }, { en: 'chef', zh: '廚師' },
+            { en: 'farmer', zh: '農夫' }, { en: 'pilot', zh: '飛行員' }, { en: 'singer', zh: '歌手' }, { en: 'artist', zh: '藝術家' }, { en: 'nurse', zh: '護理師' }
+          ]
+        }
+      },
+      2: {
+        title: 'Round 2 — Difficult Round',
+        categories: {
+          Animals: [
+            { en: 'chameleon', zh: '變色龍' }, { en: 'octopus', zh: '章魚' }, { en: 'porcupine', zh: '豪豬' }, { en: 'crocodile', zh: '鱷魚' }, { en: 'kangaroo', zh: '袋鼠' },
+            { en: 'penguin', zh: '企鵝' }, { en: 'dolphin', zh: '海豚' }, { en: 'rhinoceros', zh: '犀牛' }, { en: 'peacock', zh: '孔雀' }, { en: 'camel', zh: '駱駝' }
+          ],
+          Food: [
+            { en: 'spaghetti', zh: '義大利麵' }, { en: 'dumplings', zh: '水餃' }, { en: 'sushi', zh: '壽司' }, { en: 'pancake', zh: '鬆餅' }, { en: 'popcorn', zh: '爆米花' },
+            { en: 'steak', zh: '牛排' }, { en: 'taco', zh: '塔可' }, { en: 'curry', zh: '咖哩' }, { en: 'waffle', zh: '格子鬆餅' }, { en: 'seafood', zh: '海鮮' }
+          ],
+          Fruit: [
+            { en: 'dragon fruit', zh: '火龍果' }, { en: 'passion fruit', zh: '百香果' }, { en: 'avocado', zh: '酪梨' }, { en: 'guava', zh: '芭樂' }, { en: 'lychee', zh: '荔枝' },
+            { en: 'durian', zh: '榴槤' }, { en: 'blueberry', zh: '藍莓' }, { en: 'raspberry', zh: '覆盆莓' }, { en: 'plum', zh: '李子' }, { en: 'persimmon', zh: '柿子' }
+          ],
+          Activity: [
+            { en: 'ride a bike', zh: '騎腳踏車' }, { en: 'play basketball', zh: '打籃球' }, { en: 'cook dinner', zh: '煮晚餐' }, { en: 'brush your teeth', zh: '刷牙' }, { en: 'take a picture', zh: '拍照' },
+            { en: 'fly a kite', zh: '放風箏' }, { en: 'play the piano', zh: '彈鋼琴' }, { en: 'climb a tree', zh: '爬樹' }, { en: 'water the plants', zh: '澆植物' }, { en: 'speak English', zh: '說英文' }
+          ],
+          Places: [
+            { en: 'museum', zh: '博物館' }, { en: 'bedroom', zh: '臥室' }, { en: 'kitchen', zh: '廚房' }, { en: 'classroom', zh: '教室' }, { en: 'mountain', zh: '山' },
+            { en: 'train station', zh: '火車站' }, { en: 'movie theater', zh: '電影院' }, { en: 'post office', zh: '郵局' }, { en: 'swimming pool', zh: '游泳池' }, { en: 'supermarket', zh: '超市' }
+          ],
+          Occupation: [
+            { en: 'firefighter', zh: '消防員' }, { en: 'dentist', zh: '牙醫' }, { en: 'driver', zh: '司機' }, { en: 'waiter', zh: '服務生' }, { en: 'dancer', zh: '舞者' },
+            { en: 'engineer', zh: '工程師' }, { en: 'photographer', zh: '攝影師' }, { en: 'scientist', zh: '科學家' }, { en: 'mechanic', zh: '技師' }, { en: 'reporter', zh: '記者' }
+          ]
+        }
+      },
+      3: {
+        title: 'Round 3 — Race Round',
+        categories: {
+          Animals: [
+            { en: 'panda', zh: '熊貓' },
+            { en: 'zebra', zh: '斑馬' },
+            { en: 'koala', zh: '無尾熊' },
+            { en: 'frog', zh: '青蛙' },
+            { en: 'shark', zh: '鯊魚' }
+          ],
+          Food: [
+            { en: 'ice cream', zh: '冰淇淋' },
+            { en: 'fried rice', zh: '炒飯' },
+            { en: 'salad', zh: '沙拉' },
+            { en: 'milk tea', zh: '珍珠奶茶' },
+            { en: 'cookie', zh: '餅乾' }
+          ],
+          Fruit: [
+            { en: 'kiwi', zh: '奇異果' },
+            { en: 'coconut', zh: '椰子' },
+            { en: 'cherry', zh: '櫻桃' },
+            { en: 'papaya', zh: '木瓜' },
+            { en: 'pear', zh: '梨子' }
+          ],
+          Activity: [
+            { en: 'playing soccer', zh: '踢足球' },
+            { en: 'washing dishes', zh: '洗碗' },
+            { en: 'taking a selfie', zh: '自拍' },
+            { en: 'watching TV', zh: '看電視' },
+            { en: 'walking a dog', zh: '遛狗' }
+          ],
+          Places: [
+            { en: 'amusement park', zh: '遊樂園' },
+            { en: 'coffee shop', zh: '咖啡店' },
+            { en: 'playground', zh: '操場' },
+            { en: 'bookstore', zh: '書店' },
+            { en: 'farm', zh: '農場' }
+          ],
+          Occupation: [
+            { en: 'baker', zh: '麵包師' },
+            { en: 'barber', zh: '理髮師' },
+            { en: 'cashier', zh: '收銀員' },
+            { en: 'veterinarian', zh: '獸醫' },
+            { en: 'magician', zh: '魔術師' }
+          ]
+        }
+      }
+    };
+
+    let teamCount = 0;
+    let scores = [];
+    let teamNames = [];
+    let currentRound = 1;
+    let currentMatchup = 0;
+    let currentCategory = '';
+    let currentWord = null;
+    let currentTeamWords = [null, null];
+    let usedWords = new Set();
+    let wordAlreadyShown = false;
+    let defaultTime = 180;
+    let timeLeft = 180;
+    let timerInterval = null;
+    let currentColor = '#000000';
+    let brushSize = 8;
+    const boardColors = ['#000000', '#000000'];
+    const boardBrushSizes = [8, 8];
+    const activePointers = new Map();
+
+    const canvases = [
+      document.getElementById('drawCanvas1'),
+      document.getElementById('drawCanvas2')
+    ];
+    const contexts = canvases.map(canvas => canvas.getContext('2d'));
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'gameScreen') setTimeout(resizeCanvas, 80);
+    }
+
+    function goHome() {
+      pauseTimer();
+      showScreen('homeScreen');
+    }
+
+    function chooseRound(roundNumber) {
+      currentRound = roundNumber;
+      if (teamCount > 0) {
+        prepareRoundScreen();
+        showScreen('gameScreen');
+      } else {
+        showScreen('teamScreen');
+      }
+    }
+
+    function setupTeams(count) {
+      teamCount = count;
+      scores = Array(teamCount).fill(0);
+      teamNames = Array.from({ length: teamCount }, (_, i) => `Team ${i + 1}`);
+      currentMatchup = 0;
+      currentCategory = '';
+      currentWord = null;
+      currentTeamWords = [null, null];
+      wordAlreadyShown = false;
+      defaultTime = 180;
+      timeLeft = defaultTime;
+      document.getElementById('minuteInput').value = 3;
+      document.getElementById('secondInput').value = 0;
+      document.getElementById('winnerBox').innerHTML = '';
+      prepareRoundScreen();
+      updateTimerDisplay();
+      renderScoreboard();
+      showScreen('gameScreen');
+      setTimeout(clearCanvas, 100);
+    }
+
+    function prepareRoundScreen() {
+      document.getElementById('roundText').textContent = roundData[currentRound].title;
+      document.getElementById('topicBox').textContent = 'Click “Draw Topic”';
+      document.getElementById('wordHint').textContent = currentRound === 3 ? 'Each team will get its own word at the top of the board.' : 'Category first, word next!';
+      document.getElementById('drawerPicker').textContent = 'No. 1–31';
+      document.getElementById('teamWord1').textContent = 'Team word will appear here.';
+      document.getElementById('teamWord2').textContent = 'Team word will appear here.';
+      document.getElementById('round3Words').style.display = currentRound === 3 ? 'grid' : 'none';
+      updateMatchupText();
+      clearCanvas();
+    }
+
+    function getPairTeams() {
+      const first = currentMatchup * 2;
+      const second = first + 1;
+      return [first, second];
+    }
+
+    function updateMatchupText() {
+      const [first, second] = getPairTeams();
+      const firstName = teamNames[first] || `Team ${first + 1}`;
+      const secondName = teamNames[second] || `Team ${second + 1}`;
+      document.getElementById('currentTeamText').textContent = `${firstName} vs ${secondName}`;
+      document.getElementById('leftCanvasTitle').textContent = `${firstName} Drawing Board`;
+      document.getElementById('rightCanvasTitle').textContent = `${secondName} Drawing Board`;
+    }
+
+    function renderScoreboard() {
+      const board = document.getElementById('scoreboard');
+      board.innerHTML = '';
+      for (let i = 0; i < teamCount; i++) {
+        const card = document.createElement('div');
+        card.className = 'score-card';
+        card.innerHTML = `
+          <input class="team-name-input" id="teamName${i}" value="${teamNames[i] || `Team ${i + 1}`}" onchange="saveTeams()">
+          <div class="score" id="score${i}">${scores[i]}</div>
+          <div class="score-controls">
+            <button class="green" onclick="changeScore(${i}, 2)">+2</button>
+            <button class="orange" onclick="changeScore(${i}, 1)">+1</button>
+            <button class="red" onclick="changeScore(${i}, -1)">−</button>
+          </div>`;
+        board.appendChild(card);
+      }
+    }
+
+    function saveTeams() {
+      for (let i = 0; i < teamCount; i++) {
+        const input = document.getElementById(`teamName${i}`);
+        if (input) teamNames[i] = input.value.trim() || `Team ${i + 1}`;
+      }
+      updateMatchupText();
+      localStorage.setItem('pictionaryTeamNames', JSON.stringify(teamNames));
+      localStorage.setItem('pictionaryScores', JSON.stringify(scores));
+    }
+
+    function changeScore(teamIndex, amount) {
+      scores[teamIndex] = Math.max(0, scores[teamIndex] + amount);
+      document.getElementById(`score${teamIndex}`).textContent = scores[teamIndex];
+      saveTeams();
+    }
+
+    function getAvailableWords(categoryName = null) {
+      const categories = roundData[currentRound].categories;
+      const categoryNames = categoryName ? [categoryName] : Object.keys(categories);
+      const available = [];
+      categoryNames.forEach(cat => {
+        categories[cat].forEach(word => {
+          const key = `${currentRound}-${word.en}`;
+          if (!usedWords.has(key)) available.push({ ...word, category: cat, key });
+        });
+      });
+      return available;
+    }
+
+    function pickUnusedWord(categoryName = null) {
+      let available = getAvailableWords(categoryName);
+      if (available.length === 0) {
+        available = [];
+        const categories = roundData[currentRound].categories;
+        Object.keys(categories).forEach(cat => categories[cat].forEach(word => available.push({ ...word, category: cat, key: `${currentRound}-${word.en}` })));
+      }
+      const selected = available[Math.floor(Math.random() * available.length)];
+      usedWords.add(selected.key);
+      return selected;
+    }
+
+    function drawTopic() {
+      const categoryNames = Object.keys(roundData[currentRound].categories);
+      currentCategory = categoryNames[Math.floor(Math.random() * categoryNames.length)];
+      wordAlreadyShown = false;
+      document.getElementById('topicBox').textContent = currentCategory;
+
+      if (currentRound === 3) {
+        currentTeamWords[0] = pickUnusedWord(currentCategory);
+        currentTeamWords[1] = pickUnusedWord(currentCategory);
+        currentWord = null;
+        document.getElementById('teamWord1').innerHTML = `${teamNames[getPairTeams()[0]] || 'Team 1'}: <span style="color:#ff5c8a;">${currentTeamWords[0].en}</span> <span style="color:#374151;">（${currentTeamWords[0].zh}）</span>`;
+        document.getElementById('teamWord2').innerHTML = `${teamNames[getPairTeams()[1]] || 'Team 2'}: <span style="color:#ff5c8a;">${currentTeamWords[1].en}</span> <span style="color:#374151;">（${currentTeamWords[1].zh}）</span>`;
+        document.getElementById('wordHint').textContent = 'Race! Draw and guess the right phrase.';
+      } else {
+        currentWord = pickUnusedWord(currentCategory);
+        currentTeamWords = [null, null];
+        document.getElementById('wordHint').textContent = 'Click “Show Word” when the drawers are ready.';
+      }
+
+      clearCanvas();
+      resetTimer();
+    }
+
+    function showWord() {
+      if (currentRound === 3) {
+        document.getElementById('wordHint').textContent = 'Round 3 words are already shown at the top of each team screen.';
+        return;
+      }
+      if (!currentCategory || !currentWord) {
+        document.getElementById('wordHint').textContent = 'Please click “Draw Topic” first!';
+        return;
+      }
+      if (wordAlreadyShown) {
+        document.getElementById('wordHint').textContent = 'Word already shown. Remember it!';
+        return;
+      }
+      document.getElementById('wordHint').innerHTML = `Word to draw: <span style="color:#ff5c8a;">${currentWord.en}</span> <span style="color:#374151;">（${currentWord.zh}）</span>`;
+      wordAlreadyShown = true;
+    }
+
+    function pickDrawer() {
+      const picker = document.getElementById('drawerPicker');
+      let rollCount = 0;
+      const roll = setInterval(() => {
+        const rollingNumber = Math.floor(Math.random() * 31) + 1;
+        picker.textContent = `No. ${rollingNumber}`;
+        rollCount++;
+        if (rollCount >= 18) {
+          clearInterval(roll);
+          const chosenNumber = Math.floor(Math.random() * 31) + 1;
+          picker.textContent = `Student No. ${chosenNumber}`;
+        }
+      }, 70);
+    }
+
+    function setCustomTime() {
+      pauseTimer();
+      const minutes = parseInt(document.getElementById('minuteInput').value, 10) || 0;
+      const secondsRaw = parseInt(document.getElementById('secondInput').value, 10) || 0;
+      const seconds = Math.min(Math.max(secondsRaw, 0), 59);
+      defaultTime = Math.max(1, (minutes * 60) + seconds);
+      timeLeft = defaultTime;
+      document.getElementById('secondInput').value = seconds;
+      updateTimerDisplay();
+    }
+
+    function startTimer() {
+      setCustomTime();
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          pauseTimer();
+          timeLeft = 0;
+          updateTimerDisplay();
+          playBuzzer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = defaultTime;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const seconds = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+    }
+
+    function nextMatchup() {
+      pauseTimer();
+      const totalMatchups = Math.ceil(teamCount / 2);
+      currentMatchup = (currentMatchup + 1) % totalMatchups;
+      currentCategory = '';
+      currentWord = null;
+      currentTeamWords = [null, null];
+      wordAlreadyShown = false;
+      prepareRoundScreen();
+      resetTimer();
+    }
+
+    function showWinner() {
+      saveTeams();
+      if (!scores.length) return;
+      const maxScore = Math.max(...scores);
+      const winners = scores.map((score, index) => score === maxScore ? (teamNames[index] || `Team ${index + 1}`) : null).filter(Boolean);
+      let message = '';
+      if (winners.length === teamCount) message = 'It is a tie! Everyone did a great job! 🎉';
+      else if (winners.length > 1) message = `${winners.join(' and ')} are tied with ${maxScore} points! 🎉`;
+      else message = `${winners[0]} wins with ${maxScore} points! 🏆`;
+      document.getElementById('winnerBox').innerHTML = `<div class="winner-box">${message}</div>`;
+    }
+
+    function restartGame() {
+      usedWords.clear();
+      setupTeams(teamCount || 2);
+    }
+
+    function resizeCanvas() {
+      canvases.forEach((canvas, index) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = Math.floor(rect.width * window.devicePixelRatio);
+        canvas.height = Math.floor(rect.height * window.devicePixelRatio);
+        const ctx = contexts[index];
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      });
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function getPosition(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function startDrawing(e) {
+      e.preventDefault();
+      const canvas = e.currentTarget;
+      const index = canvases.indexOf(canvas);
+      if (index < 0) return;
+
+      canvas.setPointerCapture?.(e.pointerId);
+      const pos = getPosition(e, canvas);
+      const ctx = contexts[index];
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+
+      activePointers.set(e.pointerId, { canvas, index, lastX: pos.x, lastY: pos.y, color: boardColors[index], size: boardBrushSizes[index] });
+    }
+
+    function draw(e) {
+      const pointer = activePointers.get(e.pointerId);
+      if (!pointer) return;
+      e.preventDefault();
+
+      const pos = getPosition(e, pointer.canvas);
+      const ctx = contexts[pointer.index];
+      ctx.strokeStyle = pointer.color;
+      ctx.lineWidth = pointer.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pointer.lastX, pointer.lastY);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+
+      pointer.lastX = pos.x;
+      pointer.lastY = pos.y;
+    }
+
+    function stopDrawing(e) {
+      if (e) e.preventDefault();
+      activePointers.delete(e.pointerId);
+    }
+
+    canvases.forEach(canvas => {
+      canvas.style.touchAction = 'none';
+      canvas.addEventListener('pointerdown', startDrawing, { passive: false });
+      canvas.addEventListener('pointermove', draw, { passive: false });
+      canvas.addEventListener('pointerup', stopDrawing, { passive: false });
+      canvas.addEventListener('pointercancel', stopDrawing, { passive: false });
+      canvas.addEventListener('pointerleave', stopDrawing, { passive: false });
+    });
+
+    function setColor(color) { currentColor = color; }
+    function setBrushSize(size) { brushSize = Number(size); }
+    function setBoardColor(boardIndex, color) { boardColors[boardIndex] = color; }
+    function setBoardBrushSize(boardIndex, size) { boardBrushSizes[boardIndex] = Number(size); }
+    function clearBoard(boardIndex) {
+      const ctx = contexts[boardIndex];
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvases[boardIndex].width, canvases[boardIndex].height);
+      ctx.restore();
+    }
+
+    function clearCanvas() {
+      contexts.forEach((ctx, index) => {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvases[index].width, canvases[index].height);
+        ctx.restore();
+      });
+    }
+
+    function toggleFullscreen() {
+      const page = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (page.requestFullscreen) page.requestFullscreen();
+        else if (page.webkitRequestFullscreen) page.webkitRequestFullscreen();
+        else if (page.msRequestFullscreen) page.msRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+      setTimeout(resizeCanvas, 300);
+    }
+
+    document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 300));
+    document.addEventListener('webkitfullscreenchange', () => setTimeout(resizeCanvas, 300));
+
+    function playBuzzer() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioContext = new AudioContextClass();
+        const now = audioContext.currentTime;
+        for (let i = 0; i < 6; i++) {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = 'sawtooth';
+          oscillator.frequency.setValueAtTime(i % 2 === 0 ? 260 : 160, now + i * 0.32);
+          gain.gain.setValueAtTime(0.001, now + i * 0.32);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.32 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.32 + 0.25);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(now + i * 0.32);
+          oscillator.stop(now + i * 0.32 + 0.28);
+        }
+      } catch (error) {
+        alert('Time is up!');
+      }
+    }
+
+    resizeCanvas();
+  </script>
+</body>
+</html>
